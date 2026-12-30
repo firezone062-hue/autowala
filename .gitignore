@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.log
+test-results
+.env
+tools/browser/shots/
+# local reaction-sound pack: built by tools/memes/prepare.mjs from clips that are not part of this project
+apps/client/public/memes/

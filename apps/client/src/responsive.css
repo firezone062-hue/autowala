@@ -1,0 +1,725 @@
+/*
+  Phones and tablets.
+  styles.css draws the components; this file places and sizes them for small screens and for fingers.
+
+  Three layouts:
+    roomy  tablets and touch laptops: the desktop HUD with the driving pads added
+    short  a phone held sideways   (max-height: 520px)
+    tall   a phone or a small tablet held upright (portrait, max-width: 800px)
+
+  Upright tablets get bigger pads than phones: see the last two sections.
+
+  The pads only exist on touch devices, so rules that make room for them ask for .touch first
+  (.app:has(.touch)). A short desktop window gets the short layout without the gaps.
+*/
+
+/* ---------- the driving pads ---------- */
+
+.app {
+  /* How far the pads reach up from the bottom edge. The meter and the speech bubble stay clear of it. */
+  --pads-h: 0px;
+}
+
+.touch {
+  --steer-w: 84px;
+  --steer-h: 76px;
+  --brake-w: 76px;
+  --gas-w: 84px;
+  --gas-h: 108px;
+  --small-h: 44px;
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
+  pointer-events: none;
+}
+
+.touch-left,
+.touch-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.touch-row,
+.touch-right {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.pad {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(246, 236, 214, 0.7);
+  border-radius: var(--r2);
+  background: rgba(20, 17, 13, 0.55);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pad.is-down,
+.pad:active {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.pad-steer {
+  width: var(--steer-w);
+  height: var(--steer-h);
+  font-size: 28px;
+}
+
+.pad-small {
+  min-width: 54px;
+  height: var(--small-h);
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.pad-brake {
+  width: var(--brake-w);
+  height: var(--steer-h);
+}
+
+.pad-gas {
+  width: var(--gas-w);
+  height: var(--gas-h);
+  background: rgba(15, 122, 74, 0.7);
+}
+
+/*
+  Roomy screens with pads (a tablet): the bubble above the meter would reach over the small pads
+  on either side, so it rides higher. The meter is 81 px tall and 12 px off the bottom edge.
+*/
+@media (max-width: 960px) {
+  .app:has(.touch) .bubble {
+    margin-bottom: 52px;
+  }
+}
+
+/* ---------- fingers ---------- */
+
+/* Anything tapped with a finger is at least 44 px tall, on every screen in the game. */
+@media (pointer: coarse) {
+  .chip,
+  .icon-btn,
+  .where .option,
+  .sheet .btn-quiet {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  input[type='range'] {
+    min-height: 44px;
+  }
+  .lang .chip {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
+
+/* A phone or tablet has no keyboard: the lists of keys only take room away from what can be tapped. */
+@media (hover: none) and (pointer: coarse) {
+  .keys,
+  .keylist,
+  .sheet-col:has(> .keylist) > h3:first-child {
+    display: none;
+  }
+  .sheet-col:has(> .keylist) > h3 {
+    margin-top: 0;
+  }
+}
+
+/* ---------- short: a phone held sideways ---------- */
+
+@media (max-height: 520px) {
+  .hud-tl {
+    width: 196px;
+    gap: 4px;
+  }
+  .purse {
+    padding: 4px 8px;
+  }
+  .purse-coins {
+    font-size: 20px;
+  }
+  .card {
+    padding: 8px;
+    gap: 4px;
+  }
+  .card-empty .card-line {
+    font-size: 12px;
+  }
+  /* the passenger's tagline goes, so a card with a note under its meter still clears the pads below it */
+  .card-top .card-kicker {
+    display: none;
+  }
+  .card-note {
+    margin-top: 0;
+  }
+  .minimap {
+    width: 120px;
+    height: 120px;
+  }
+  .hud .roster {
+    display: none;
+  }
+  .hud-tc {
+    width: min(340px, calc(100vw - 380px));
+  }
+  .hint {
+    font-size: 14px;
+    padding: 4px 12px;
+  }
+  .toast {
+    padding: 8px 12px;
+  }
+  .toast-title {
+    font-size: 16px;
+  }
+  .meter-num {
+    font-size: 20px;
+  }
+  .meter-cell {
+    min-width: 72px;
+    padding: 2px 8px;
+  }
+  .bubble {
+    font-size: 14px;
+    padding: 4px 12px 8px;
+  }
+
+  /*
+    With pads there is no room above the meter for the speech bubble: the thumbs are there. It
+    speaks from the top instead, between the purse and the buttons, and the street sign gives it
+    the place. Hints and messages line up under it, between the passenger card and the map.
+  */
+  .app:has(.touch) {
+    --pads-h: calc(144px + var(--safe-b));
+    --left-col: calc(12px + 196px + 8px + var(--safe-l));
+    --buttons-w: 280px;
+  }
+  .app:has(.touch) .hud-bc {
+    display: contents;
+  }
+  .app:has(.touch) .meter {
+    position: absolute;
+    bottom: calc(12px + var(--safe-b));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .app:has(.touch) .bubble {
+    position: absolute;
+    top: calc(12px + var(--safe-t));
+    left: var(--left-col);
+    right: calc(12px + var(--buttons-w) + 8px + var(--safe-r));
+    width: fit-content;
+    max-width: none;
+    margin: 0 auto;
+  }
+  .app:has(.touch) .hud-tc {
+    left: var(--left-col);
+    right: calc(12px + 120px + 8px + var(--safe-r));
+    width: auto;
+    min-width: 0;
+    transform: none;
+  }
+  .app:has(.touch) .hud:has(.bubble) .hud-tc {
+    top: calc(12px + 64px + 8px + var(--safe-t));
+  }
+  .app:has(.touch) .hud:has(.bubble) .street,
+  .app:has(.touch) .hud-tc:has(.toast) .street {
+    display: none;
+  }
+
+  /* the pause sheet: give its scrolling part as much of the height as possible */
+  .scrim {
+    padding: 8px;
+  }
+  .sheet-pause {
+    padding: 16px;
+  }
+  .sheet-pause .sheet-head p {
+    display: none;
+  }
+  .sheet-body {
+    margin-top: 8px;
+  }
+  .sheet-pause .sheet-foot {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .countdown {
+    top: 18%;
+    font-size: 88px;
+  }
+  .plate {
+    font-size: 40px;
+  }
+}
+
+/* short and not wide: smaller pads and a two-cell meter, so the meter fits between the thumbs */
+@media (max-height: 520px) and (max-width: 740px) {
+  .touch {
+    --steer-w: 72px;
+    --brake-w: 66px;
+    --gas-w: 76px;
+    --gas-h: 96px;
+  }
+  .app:has(.touch) {
+    --left-col: calc(12px + 180px + 8px + var(--safe-l));
+  }
+  /* no room beside the buttons here: the bubble takes the row under them, and a message keeps to its headline */
+  .app:has(.touch) .bubble {
+    top: calc(64px + var(--safe-t));
+    right: calc(12px + 120px + 8px + var(--safe-r));
+    font-size: 13px;
+  }
+  .app:has(.touch) .hud:has(.bubble) .hud-tc {
+    top: calc(64px + 70px + 6px + var(--safe-t));
+  }
+  .app:has(.touch) .toast-line:not(:first-of-type) {
+    display: none;
+  }
+  .app:has(.touch) .hud-tl {
+    width: 180px;
+  }
+  /* the invite code is on the room sheet; here it would take the width the bubble needs */
+  .app:has(.touch) .icon-btn-room span {
+    display: none;
+  }
+  .app:has(.touch) .lamp {
+    display: none;
+  }
+  .app:has(.touch) .meter-cell {
+    min-width: 62px;
+    padding: 2px 6px;
+  }
+  /* the sign would not fit between the purse and the buttons */
+  .app:has(.touch) .street {
+    display: none;
+  }
+  .toast {
+    min-width: 0;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 600px) {
+  .touch {
+    --steer-w: 64px;
+    --brake-w: 60px;
+    --gas-w: 68px;
+    --gas-h: 88px;
+  }
+  .pad-small {
+    min-width: 48px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+}
+
+/* very short (an older phone sideways): the card gives up its "Destination" label to clear the pads */
+@media (max-height: 380px) {
+  .app:has(.touch) {
+    --pads-h: calc(136px + var(--safe-b));
+  }
+  .touch {
+    --steer-h: 68px;
+  }
+  .app:has(.touch) .card-dest span {
+    display: none;
+  }
+}
+
+/* ---------- tall: a phone or a small tablet held upright ---------- */
+
+/*
+  Up to 800 px of width, not 600: the roomy HUD needs about 800 px before its purse, street sign,
+  buttons and messages stop running into each other.
+*/
+@media (orientation: portrait) and (max-width: 800px) {
+  .app {
+    --map: 112px;
+    --purse-w: 108px;
+  }
+
+  /* row 1: purse and the three buttons. row 2: passenger card and map. */
+  .hud-tl {
+    width: calc(100vw - 24px - var(--map) - 8px - var(--safe-l) - var(--safe-r));
+    gap: 8px;
+  }
+  /* the purse grows for a long line ("123 জন যাত্রী · 4.6★") but always leaves 184 px for the three buttons */
+  .purse {
+    width: max-content;
+    min-width: var(--purse-w);
+    max-width: max(var(--purse-w), calc(100vw - 24px - 184px - 8px - var(--safe-l) - var(--safe-r)));
+    align-self: start;
+    justify-self: start;
+    min-height: 44px;
+    padding: 4px 8px;
+    display: grid;
+    align-content: center;
+  }
+  .purse-coins {
+    font-size: 18px;
+  }
+  .purse-sub {
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hud-buttons {
+    gap: 4px;
+    max-width: min(184px, calc(100vw - 24px - var(--purse-w) - 8px - var(--safe-l) - var(--safe-r)));
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* the invite code is on the room sheet; here it would push the buttons into the purse */
+  .icon-btn-room span {
+    display: none;
+  }
+  .minimap {
+    width: var(--map);
+    height: var(--map);
+  }
+  .hud .roster {
+    display: none;
+  }
+  .card {
+    padding: 8px;
+    gap: 4px;
+  }
+  .card-top .card-kicker {
+    display: none;
+  }
+  .card-note {
+    margin-top: 0;
+  }
+  .card-empty .card-line {
+    font-size: 12px;
+  }
+
+  /* hints and messages: across the screen, under the card and the map */
+  .hud-tc {
+    top: calc(12px + 44px + 8px + 174px + 6px + var(--safe-t));
+    left: calc(12px + var(--safe-l));
+    right: calc(12px + var(--safe-r));
+    width: auto;
+    min-width: 0;
+    transform: none;
+  }
+  .street {
+    display: none;
+  }
+  .hint {
+    font-size: 14px;
+    padding: 4px 12px;
+  }
+  .toast {
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 12px;
+  }
+  .toast-title {
+    font-size: 16px;
+  }
+
+  /* the meter: one slim row, number then unit */
+  .meter-cell {
+    grid-auto-flow: column;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  .meter-label,
+  .lamp {
+    display: none;
+  }
+  .meter-num {
+    font-size: 20px;
+  }
+  .bubble {
+    max-width: calc(100vw - 24px);
+    font-size: 14px;
+    padding: 4px 12px 8px;
+  }
+
+  .app:has(.touch) {
+    --pads-h: calc(164px + var(--safe-b));
+  }
+  .hud-bc {
+    left: calc(12px + var(--safe-l));
+    right: calc(12px + var(--safe-r));
+    transform: none;
+  }
+  .app:has(.touch) .hud-bc {
+    bottom: calc(var(--pads-h) + 8px);
+  }
+  .app:has(.touch) .bubble {
+    margin-bottom: 0;
+  }
+
+  /*
+    The pads become one grid: the five small ones in a row across the top, steering under the left
+    thumb, brake and gas under the right. Their two wrappers step aside so the rows can line up.
+  */
+  .touch {
+    --steer-w: min(84px, 20vw);
+    --steer-h: 72px;
+    --brake-w: min(72px, 17vw);
+    --gas-w: min(92px, 22vw);
+    --gas-h: 96px;
+    display: grid;
+    grid-template-columns: auto minmax(8px, 1fr) auto auto;
+    grid-template-areas:
+      '.     . .     .'
+      'steer . brake gas';
+    gap: 8px;
+    align-items: end;
+  }
+  .touch-left,
+  .touch-right {
+    display: contents;
+  }
+  /*
+    The two groups of small pads share the top row three to two, whatever the columns under them
+    measure, so all five come out the same width.
+  */
+  .touch-left .touch-row:first-child,
+  .touch-stack {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  .touch-left .touch-row:first-child {
+    justify-self: start;
+    width: calc(60% - 3px);
+  }
+  .touch-stack {
+    justify-self: end;
+    width: calc(40% - 5px);
+    display: flex;
+  }
+  .touch-left .touch-row:last-child {
+    grid-area: steer;
+  }
+  .pad-brake {
+    grid-area: brake;
+  }
+  .pad-gas {
+    grid-area: gas;
+  }
+  .pad-small {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+  }
+
+  /* sheets: use the width */
+  .scrim {
+    padding: 8px;
+    align-items: start;
+  }
+  .countdown {
+    font-size: 112px;
+  }
+}
+
+/* ---------- the room sheet on a phone ---------- */
+
+/* It is taller than the screen there: Close stays in view while the rest scrolls under it. */
+@media (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  .sheet:not(.sheet-pause):not(.sheet-narrow) > .sheet-foot {
+    position: sticky;
+    /* sticky stops at the sheet's padding; -24px takes the bar down over it, to the sheet's edge */
+    bottom: -24px;
+    margin: 16px -24px -24px;
+    padding: 12px 24px;
+    background: var(--paper);
+    border-top: 2px solid var(--ink);
+  }
+}
+
+/* ---------- the start screen on small phones ---------- */
+
+/* upright and not tall: the title goes on one line so the start button is on the first screen */
+@media (orientation: portrait) and (max-width: 600px) and (max-height: 700px) {
+  .landing-board {
+    padding-top: 20px;
+    row-gap: 16px;
+  }
+  .mast-title {
+    font-size: 48px;
+  }
+  .mast-title span {
+    display: inline;
+  }
+  .mast-tag {
+    margin-top: 4px;
+    font-size: 16px;
+  }
+}
+
+/* sideways, one column, very little height: only what is needed to start */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 400px) {
+  .landing-board {
+    padding-top: 16px;
+    row-gap: 12px;
+  }
+  .mast-kicker {
+    display: none;
+  }
+  .mast-title {
+    font-size: 40px;
+  }
+  .where {
+    margin-top: 8px;
+  }
+  .start-go {
+    margin-top: 8px;
+  }
+}
+
+/* upright but not tall: a message keeps to its headline, so it and the speech bubble both fit above the pads */
+@media (orientation: portrait) and (max-width: 600px) and (max-height: 700px) {
+  .toast-line:not(:first-of-type) {
+    display: none;
+  }
+}
+
+/* the narrowest upright phones: five words in a row need a smaller letter */
+@media (orientation: portrait) and (max-width: 340px) {
+  .pad-small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- tall, on a small tablet (9:16 at 600 to 800 px wide) ---------- */
+
+/* The tall layout, with pads and a map sized for a screen that is held in two hands. */
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 800px) {
+  .app {
+    --map: 160px;
+  }
+  .app:has(.touch) {
+    /* small pad 52 + gap 10 + gas 128 + 20 off the bottom edge */
+    --pads-h: calc(210px + var(--safe-b));
+  }
+  .touch {
+    --steer-w: 108px;
+    --steer-h: 96px;
+    --brake-w: 100px;
+    --gas-w: 116px;
+    --gas-h: 128px;
+    --small-h: 52px;
+    gap: 10px;
+    padding: 0 calc(20px + var(--safe-r)) calc(20px + var(--safe-b)) calc(20px + var(--safe-l));
+  }
+  .touch-left .touch-row,
+  .touch-stack {
+    gap: 10px;
+  }
+  .touch-left .touch-row:first-child {
+    width: calc(60% - 4px);
+  }
+  .touch-stack {
+    width: calc(40% - 6px);
+  }
+  .pad {
+    font-size: 14px;
+  }
+  .pad-steer {
+    font-size: 34px;
+  }
+  .pad-small {
+    font-size: 13px;
+  }
+  .purse-coins {
+    font-size: 22px;
+  }
+  .purse-sub,
+  .icon-btn {
+    font-size: 13px;
+  }
+  .hud-buttons {
+    max-width: none;
+  }
+  .card-empty .card-line {
+    font-size: 14px;
+  }
+  .hint,
+  .bubble {
+    font-size: 16px;
+  }
+  .meter-num {
+    font-size: 24px;
+  }
+}
+
+/* ---------- tall and roomy: a tablet held upright (9:16, 3:4) ---------- */
+
+/*
+  Upright, a tablet has height to spare and little width: between the pads there is no room for
+  the meter until the screen is about 900 px wide, and pads sized for a phone are small in such a
+  big hand-held screen. So the pads grow and the meter rides above them, as on an upright phone.
+  The top of the screen keeps the roomy HUD.
+*/
+@media (orientation: portrait) and (min-width: 801px) {
+  .app:has(.touch) {
+    /* small pad 52 + gap 10 + steering 100 + 24 off the bottom edge */
+    --pads-h: calc(186px + var(--safe-b));
+  }
+  .app:has(.touch) .hud-bc {
+    bottom: calc(var(--pads-h) + 12px);
+  }
+  .app:has(.touch) .bubble {
+    margin-bottom: 0;
+  }
+  .touch {
+    --steer-w: 108px;
+    --steer-h: 100px;
+    --brake-w: 100px;
+    --gas-w: 112px;
+    --gas-h: 136px;
+    --small-h: 52px;
+    padding: 0 calc(24px + var(--safe-r)) calc(24px + var(--safe-b)) calc(24px + var(--safe-l));
+  }
+  .touch-left,
+  .touch-stack,
+  .touch-row,
+  .touch-right {
+    gap: 10px;
+  }
+  .pad {
+    font-size: 14px;
+  }
+  .pad-steer {
+    font-size: 34px;
+  }
+  .pad-small {
+    min-width: 72px;
+    padding: 0 12px;
+  }
+}
